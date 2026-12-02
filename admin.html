@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Результаты теста (админ)</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin:0; padding:16px; color:#1d2433; background:#f5f7fb; }
+  h1 { font-size:20px; }
+  .card { background:#fff; border:1px solid #dfe4ee; border-radius:12px; padding:16px; margin-bottom:14px; }
+  button, .file { font-size:15px; padding:10px 14px; border:0; border-radius:8px; background:#2563eb; color:#fff; cursor:pointer; }
+  button.gray { background:#6b7280; }
+  table { border-collapse: collapse; width:100%; background:#fff; font-size:14px; }
+  th, td { border:1px solid #dfe4ee; padding:6px 8px; text-align:left; white-space:nowrap; }
+  th { background:#eef2f9; cursor:pointer; }
+  td.grid { font-family: monospace; letter-spacing:1px; }
+  .ok { color:#16a34a; } .bad { color:#dc2626; }
+  .wrapx { overflow-x:auto; }
+  input[type=file] { font-size:14px; }
+</style>
+</head>
+<body>
+<h1>Результаты теста</h1>
+
+<div class="card">
+  <p>Загрузите файлы .json, которые прислали студенты (можно выбрать сразу несколько):</p>
+  <input type="file" id="files" accept=".json" multiple>
+  <p><button id="exportBtn" class="gray">Скачать таблицу (CSV)</button></p>
+</div>
+
+<div class="card wrapx">
+  <table id="table">
+    <thead><tr><th>ФИО</th><th>Группа</th><th>Балл</th><th>%</th><th>Задания 1–40 (+ верно, − неверно)</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p id="empty">Файлы ещё не загружены.</p>
+</div>
+
+<script>
+// ключ правильных ответов. Этот файл держите у себя, не выкладывайте публично.
+const KEY = {"1": ["А"], "2": ["Г"], "3": ["В"], "4": ["Б"], "5": ["Б"], "6": ["Г"], "7": ["В"], "8": ["Г"], "9": ["В"], "10": ["А"], "11": ["Г"], "12": ["Б"], "13": ["Г"], "14": ["Б"], "15": ["А"], "16": ["А"], "17": ["Б"], "18": ["В"], "19": ["А"], "20": ["В"], "21": ["А", "В"], "22": ["В", "Г"], "23": ["А", "Г"], "24": ["А", "Г"], "25": ["А", "Б"], "26": ["Б", "В", "Д"], "27": ["А", "Б", "В"], "28": ["В", "Г", "Д"], "29": ["Б", "Д", "Е"], "30": ["Г", "Д", "Е"], "31": ["А", "Б", "В", "З"], "32": ["В", "Г", "Д", "Е"], "33": ["Б", "Г", "Е", "Ж"], "34": ["Б", "В", "Ж", "З"], "35": ["Б", "В", "Д", "Е"], "36": ["А", "Д", "Е", "Ж", "К"], "37": ["В", "Г", "Д", "Ж", "К"], "38": ["А", "В", "Г", "З", "И"], "39": ["А", "Г", "Е", "З", "И"], "40": ["А", "Д", "Е", "Ж", "И"]};
+const TOTAL = Object.keys(KEY).length;
+let rows = [];
+
+function isCorrect(n, given) {
+  const c = KEY[n].slice().sort().join(',');
+  const g = (given || []).slice().sort().join(',');
+  return c === g;
+}
+
+function score(answers) {
+  const marks = [];
+  let s = 0;
+  for (let n = 1; n <= TOTAL; n++) {
+    const ok = isCorrect(n, answers[n]);
+    if (ok) s++;
+    marks.push(ok);
+  }
+  return { s, marks };
+}
+
+function render() {
+  const tbody = document.querySelector('#table tbody');
+  tbody.innerHTML = '';
+  document.getElementById('empty').hidden = rows.length > 0;
+  rows.sort((a, b) => b.s - a.s || a.name.localeCompare(b.name, 'ru'));
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    const cells = [r.name, r.group, `${r.s} / ${TOTAL}`, Math.round(r.s / TOTAL * 100) + '%'];
+    cells.forEach(t => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); });
+    const g = document.createElement('td');
+    g.className = 'grid';
+    g.innerHTML = r.marks.map(m => m ? '<span class="ok">+</span>' : '<span class="bad">−</span>').join('');
+    tr.appendChild(g);
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('files').addEventListener('change', async e => {
+  for (const f of e.target.files) {
+    try {
+      const d = JSON.parse(await f.text());
+      const { s, marks } = score(d.answers || {});
+      // одинаковые ФИО заменяют старую запись
+      rows = rows.filter(r => !(r.name === d.name && r.group === d.group));
+      rows.push({ name: d.name, group: d.group, s, marks });
+    } catch (err) {
+      alert('Не удалось прочитать файл: ' + f.name);
+    }
+  }
+  render();
+  e.target.value = '';
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const head = ['ФИО', 'Группа', 'Балл', 'Из', 'Процент'];
+  const lines = [head.join(';')];
+  rows.forEach(r => lines.push([r.name, r.group, r.s, TOTAL, Math.round(r.s / TOTAL * 100) + '%'].join(';')));
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'results.csv';
+  a.click();
+});
+</script>
+</body>
+</html>

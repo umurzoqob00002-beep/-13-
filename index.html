@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест: Smart Packaging и биоактивные полимеры</title>
+<style>
+  :root { --bg:#f5f7fb; --card:#fff; --text:#1d2433; --muted:#6b7280; --accent:#2563eb; --border:#dfe4ee; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { background: var(--accent); color:#fff; border-radius:12px; padding:20px; margin-bottom:16px; }
+  header h1 { font-size:20px; margin:0 0 6px; }
+  header p { margin:0; opacity:.9; font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:14px; }
+  .field { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+  .field label { font-size:14px; color:var(--muted); }
+  input[type=text] { font-size:16px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; }
+  .q-head { font-weight:600; margin-bottom:6px; }
+  .hint { font-size:13px; color:var(--muted); margin-bottom:10px; }
+  .opt { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; cursor:pointer; }
+  .opt:hover { background:#f0f5ff; }
+  .opt.sel { border-color: var(--accent); background:#eef4ff; }
+  .opt input { margin-top:4px; }
+  .opt b { min-width:22px; }
+  .progress { position:sticky; top:0; background:var(--bg); padding:8px 0; font-size:14px; color:var(--muted); z-index:2; }
+  button { width:100%; font-size:17px; padding:14px; border:0; border-radius:10px; background:var(--accent); color:#fff; cursor:pointer; margin-top:6px; }
+  button:disabled { opacity:.6; cursor:default; }
+  .err { color:#b91c1c; font-size:14px; margin-top:8px; }
+  .done { text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Тестовые задания: Smart Packaging и биоактивные полимеры</h1>
+    <p>Медицинское и фармацевтическое товароведение · 40 заданий</p>
+  </header>
+
+  <div id="start" class="card">
+    <div class="field"><label for="name">ФИО</label><input type="text" id="name"></div>
+    <div class="field"><label for="group">Группа</label><input type="text" id="group"></div>
+    <p class="hint">В заданиях 1–20 выбирается один ответ. В остальных число правильных ответов указано в тексте задания.</p>
+    <button id="startBtn">Начать тест</button>
+  </div>
+
+  <div id="test" hidden>
+    <div class="progress" id="progress"></div>
+    <div id="questions"></div>
+    <div class="card">
+      <button id="finishBtn">Завершить тест</button>
+      <div id="err" class="err"></div>
+    </div>
+  </div>
+
+  <div id="done" class="card done" hidden>
+    <p><b>Тест завершён.</b></p>
+    <p>Нажмите кнопку, чтобы скачать файл с результатом, и отправьте его преподавателю.</p>
+    <button id="downloadBtn">Скачать результат</button>
+    <p class="hint" style="margin-top:12px">Файл сохраняется на вашем устройстве. Отправьте его преподавателю как есть.</p>
+  </div>
+</div>
+
+<script>
+const DATA = {"questions": [{"n": 1, "text": "Какая из перечисленных упаковок относится к интеллектуальной (smart)?", "options": [{"letter": "А", "text": "упаковка с термоиндикатором, меняющим цвет при нарушении температурного режима"}, {"letter": "Б", "text": "стеклянный флакон без дополнительных элементов"}, {"letter": "В", "text": "обычный картонный футляр для блистера"}, {"letter": "Г", "text": "блистер из ПВХ без индикаторов и датчиков"}], "multi": false, "need": 1}, {"n": 2, "text": "Какой природный полимер получают деацетилированием хитина?", "options": [{"letter": "А", "text": "коллаген"}, {"letter": "Б", "text": "альгинат"}, {"letter": "В", "text": "поливиниловый спирт"}, {"letter": "Г", "text": "хитозан"}], "multi": false, "need": 1}, {"n": 3, "text": "Какой стандарт устанавливает требования к упаковочным системам для медицинских изделий, подлежащих финальной стерилизации?", "options": [{"letter": "А", "text": "ISO 14644"}, {"letter": "Б", "text": "ISO 9001"}, {"letter": "В", "text": "ISO 11607"}, {"letter": "Г", "text": "ISO 10993"}], "multi": false, "need": 1}, {"n": 4, "text": "Полимер PLGA представляет собой сополимер:", "options": [{"letter": "А", "text": "этилена и пропилена"}, {"letter": "Б", "text": "молочной и гликолевой кислот"}, {"letter": "В", "text": "винилхлорида и винилацетата"}, {"letter": "Г", "text": "акриловой и метакриловой кислот"}], "multi": false, "need": 1}, {"n": 5, "text": "Что означает символ по ISO 15223-1 в виде перечёркнутой цифры «2» в круге?", "options": [{"letter": "А", "text": "хранить в сухом месте"}, {"letter": "Б", "text": "не использовать повторно"}, {"letter": "В", "text": "изделие стерильно"}, {"letter": "Г", "text": "указан срок годности"}], "multi": false, "need": 1}, {"n": 6, "text": "Какая упаковка называется активной (active packaging)?", "options": [{"letter": "А", "text": "оснащённая электронными датчиками, сообщающими о состоянии препарата"}, {"letter": "Б", "text": "лишь пассивно изолирующая препарат от внешней среды"}, {"letter": "В", "text": "предназначенная для многократного использования"}, {"letter": "Г", "text": "взаимодействующая с препаратом или средой внутри упаковки, например поглощающая влагу или кислород"}], "multi": false, "need": 1}, {"n": 7, "text": "Для чего применяют температурный логгер при хранении и транспортировке препаратов?", "options": [{"letter": "А", "text": "для определения подлинности препарата"}, {"letter": "Б", "text": "для дезинфекции транспортного контейнера"}, {"letter": "В", "text": "для непрерывной регистрации температуры и выявления её отклонений"}, {"letter": "Г", "text": "для измерения влажности таблеток внутри блистера"}], "multi": false, "need": 1}, {"n": 8, "text": "Что такое агрегация в системе маркировки лекарственных средств?", "options": [{"letter": "А", "text": "нанесение кода на каждую таблетку"}, {"letter": "Б", "text": "объединение разных серий препарата в одну"}, {"letter": "В", "text": "перевод двумерного кода в линейный штрихкод"}, {"letter": "Г", "text": "установление связи между кодами единичных упаковок и кодом групповой упаковки (короба, паллеты)"}], "multi": false, "need": 1}, {"n": 9, "text": "Какой тип блистера обеспечивает наибольшую защиту от влаги и газов?", "options": [{"letter": "А", "text": "блистер из полипропилена"}, {"letter": "Б", "text": "блистер из ПВХ без покрытия"}, {"letter": "В", "text": "Alu-Alu (холодное формование алюминиевой фольги)"}, {"letter": "Г", "text": "блистер из ПЭТ"}], "multi": false, "need": 1}, {"n": 10, "text": "Показатель OTR характеризует:", "options": [{"letter": "А", "text": "кислородопроницаемость материала"}, {"letter": "Б", "text": "оптическую плотность материала"}, {"letter": "В", "text": "температуру размягчения материала"}, {"letter": "Г", "text": "ударную вязкость материала"}], "multi": false, "need": 1}, {"n": 11, "text": "Какой ион участвует в гелеобразовании альгинатных повязок при контакте с раневым экссудатом, обмениваясь с ионами натрия?", "options": [{"letter": "А", "text": "калий"}, {"letter": "Б", "text": "железо"}, {"letter": "В", "text": "литий"}, {"letter": "Г", "text": "кальций (Ca²⁺)"}], "multi": false, "need": 1}, {"n": 12, "text": "К какому классу веществ относится коллаген?", "options": [{"letter": "А", "text": "полисахариды"}, {"letter": "Б", "text": "белки"}, {"letter": "В", "text": "липиды"}, {"letter": "Г", "text": "нуклеиновые кислоты"}], "multi": false, "need": 1}, {"n": 13, "text": "Гиалуроновая кислота по химической природе — это:", "options": [{"letter": "А", "text": "жирная кислота"}, {"letter": "Б", "text": "нуклеиновая кислота"}, {"letter": "В", "text": "белок"}, {"letter": "Г", "text": "полисахарид (гликозаминогликан)"}], "multi": false, "need": 1}, {"n": 14, "text": "Какой материал традиционно считают наиболее инертным для первичной упаковки инъекционных растворов?", "options": [{"letter": "А", "text": "гофрокартон"}, {"letter": "Б", "text": "стекло (нейтральное, тип I)"}, {"letter": "В", "text": "древесное волокно"}, {"letter": "Г", "text": "пищевая бумага"}], "multi": false, "need": 1}, {"n": 15, "text": "Что такое extractables (экстрагируемые вещества) применительно к упаковке?", "options": [{"letter": "А", "text": "вещества, которые можно извлечь из материала упаковки растворителем в жёстких лабораторных условиях"}, {"letter": "Б", "text": "консерванты, добавленные в готовый препарат"}, {"letter": "В", "text": "примеси, образующиеся при синтезе субстанции"}, {"letter": "Г", "text": "компоненты наружной маркировки"}], "multi": false, "need": 1}, {"n": 16, "text": "Для чего проводят испытания стабильности по ICH Q1A?", "options": [{"letter": "А", "text": "для обоснования срока годности и условий хранения препарата"}, {"letter": "Б", "text": "для проверки подлинности упаковки"}, {"letter": "В", "text": "для подсчёта числа частиц в растворе"}, {"letter": "Г", "text": "для оценки стерильности изделия"}], "multi": false, "need": 1}, {"n": 17, "text": "Какой метод стерилизации подходит для термочувствительных полимерных изделий, которые не выдерживают автоклавирования?", "options": [{"letter": "А", "text": "автоклавирование паром при 134 °C"}, {"letter": "Б", "text": "этиленоксидная (газовая) стерилизация"}, {"letter": "В", "text": "прокаливание в пламени"}, {"letter": "Г", "text": "сухожаровая стерилизация при 180 °C"}], "multi": false, "need": 1}, {"n": 18, "text": "Что является основным преимуществом рассасывающихся шовных материалов?", "options": [{"letter": "А", "text": "не теряют прочность ни при каких условиях"}, {"letter": "Б", "text": "всегда прочнее нерассасывающихся"}, {"letter": "В", "text": "не требуется снятие швов"}, {"letter": "Г", "text": "никогда не вызывают реакции тканей"}], "multi": false, "need": 1}, {"n": 19, "text": "Аббревиатура PCL означает:", "options": [{"letter": "А", "text": "поликапролактон"}, {"letter": "Б", "text": "полипропиленгликоль"}, {"letter": "В", "text": "полиэтилентерефталат"}, {"letter": "Г", "text": "поливинилхлорид"}], "multi": false, "need": 1}, {"n": 20, "text": "Как следует поступить со стерильным изделием, у которого повреждена стерильная упаковка?", "options": [{"letter": "А", "text": "использовать, если само изделие выглядит целым"}, {"letter": "Б", "text": "повторно простерилизовать в аптеке"}, {"letter": "В", "text": "не использовать, оформить акт и вернуть или списать"}, {"letter": "Г", "text": "использовать, протерев упаковку спиртом"}], "multi": false, "need": 1}, {"n": 21, "text": "Какие вещества применяют в качестве осушителей в упаковке лекарственных средств?", "options": [{"letter": "А", "text": "силикагель"}, {"letter": "Б", "text": "парафин"}, {"letter": "В", "text": "молекулярные сита"}, {"letter": "Г", "text": "стеарат магния"}], "multi": true, "need": 2}, {"n": 22, "text": "Какие технологии используют для цифровой идентификации упаковки?", "options": [{"letter": "А", "text": "лиофилизация"}, {"letter": "Б", "text": "каландрирование"}, {"letter": "В", "text": "Data Matrix"}, {"letter": "Г", "text": "NFC-метки"}], "multi": true, "need": 2}, {"n": 23, "text": "Какие из перечисленных полимеров являются биоразлагаемыми?", "options": [{"letter": "А", "text": "PLA (полимолочная кислота)"}, {"letter": "Б", "text": "поливинилхлорид (ПВХ)"}, {"letter": "В", "text": "полиэтилен высокой плотности"}, {"letter": "Г", "text": "PCL (поликапролактон)"}], "multi": true, "need": 2}, {"n": 24, "text": "Что характерно для гидрогелевых раневых покрытий?", "options": [{"letter": "А", "text": "поддерживают влажную среду раны"}, {"letter": "Б", "text": "обязательно содержат антибиотик"}, {"letter": "В", "text": "полностью лишены воды"}, {"letter": "Г", "text": "содержат значительное количество воды"}], "multi": true, "need": 2}, {"n": 25, "text": "Какие элементы относятся к защитным (против подделки и вскрытия)?", "options": [{"letter": "А", "text": "голограмма"}, {"letter": "Б", "text": "контроль первого вскрытия"}, {"letter": "В", "text": "увеличенный размер шрифта"}, {"letter": "Г", "text": "вторичный футляр без маркировки"}], "multi": true, "need": 2}, {"n": 26, "text": "Какие функции выполняет фармацевтическая упаковка?", "options": [{"letter": "А", "text": "изменение химического состава препарата"}, {"letter": "Б", "text": "идентификация и информирование"}, {"letter": "В", "text": "обеспечение удобства применения"}, {"letter": "Г", "text": "замена фармакологического действия"}, {"letter": "Д", "text": "защита препарата от внешних воздействий"}, {"letter": "Е", "text": "повышение терапевтической дозы"}], "multi": true, "need": 3}, {"n": 27, "text": "Какие показатели входят в оценку биосовместимости материалов (серия ISO 10993)?", "options": [{"letter": "А", "text": "раздражающее действие"}, {"letter": "Б", "text": "сенсибилизация"}, {"letter": "В", "text": "цитотоксичность"}, {"letter": "Г", "text": "стоимость упаковки"}, {"letter": "Д", "text": "цвет изделия"}, {"letter": "Е", "text": "размер партии"}], "multi": true, "need": 3}, {"n": 28, "text": "Какие факторы влияют на скорость биодеградации PLGA?", "options": [{"letter": "А", "text": "цвет упаковки"}, {"letter": "Б", "text": "форма штрихкода"}, {"letter": "В", "text": "молекулярная масса полимера"}, {"letter": "Г", "text": "pH и температура среды"}, {"letter": "Д", "text": "соотношение лактида и гликолида"}, {"letter": "Е", "text": "тип шрифта на этикетке"}], "multi": true, "need": 3}, {"n": 29, "text": "Какие сведения должны быть на маркировке стерильного медицинского изделия?", "options": [{"letter": "А", "text": "дата розничной продажи"}, {"letter": "Б", "text": "срок годности"}, {"letter": "В", "text": "ФИО фармацевта, выдавшего изделие"}, {"letter": "Г", "text": "имя врача, назначившего изделие"}, {"letter": "Д", "text": "метод стерилизации"}, {"letter": "Е", "text": "номер серии"}], "multi": true, "need": 3}, {"n": 30, "text": "Какие действия необходимы при выявлении нарушения температурного режима у термолабильных препаратов?", "options": [{"letter": "А", "text": "реализовать сразу после осмотра"}, {"letter": "Б", "text": "заморозить для «восстановления»"}, {"letter": "В", "text": "передать партию в другую аптеку"}, {"letter": "Г", "text": "запросить заключение производителя"}, {"letter": "Д", "text": "поместить партию в карантин"}, {"letter": "Е", "text": "сохранить данные логгера"}], "multi": true, "need": 3}, {"n": 31, "text": "Какие материалы относятся к природным полимерам?", "options": [{"letter": "А", "text": "коллаген"}, {"letter": "Б", "text": "альгинат"}, {"letter": "В", "text": "гиалуроновая кислота"}, {"letter": "Г", "text": "полиэтилен"}, {"letter": "Д", "text": "полипропилен"}, {"letter": "Е", "text": "поливинилхлорид"}, {"letter": "Ж", "text": "полиэтилентерефталат"}, {"letter": "З", "text": "хитозан"}], "multi": true, "need": 4}, {"n": 32, "text": "Какие материалы применяют для первичной упаковки лекарственных средств?", "options": [{"letter": "А", "text": "необработанная древесина"}, {"letter": "Б", "text": "оцинкованное железо"}, {"letter": "В", "text": "полипропилен"}, {"letter": "Г", "text": "алюминиевая фольга"}, {"letter": "Д", "text": "стекло"}, {"letter": "Е", "text": "полиэтилентерефталат"}, {"letter": "Ж", "text": "гипс"}, {"letter": "З", "text": "картон без покрытия для инъекционных растворов"}], "multi": true, "need": 4}, {"n": 33, "text": "Какие элементы относятся именно к интеллектуальным (а не активным) компонентам упаковки?", "options": [{"letter": "А", "text": "антимикробная плёнка"}, {"letter": "Б", "text": "индикатор кислорода"}, {"letter": "В", "text": "пакет-осушитель"}, {"letter": "Г", "text": "термоиндикатор"}, {"letter": "Д", "text": "пластификатор"}, {"letter": "Е", "text": "электронный датчик-логгер"}, {"letter": "Ж", "text": "RFID-метка"}, {"letter": "З", "text": "поглотитель кислорода"}], "multi": true, "need": 4}, {"n": 34, "text": "Какие агенты используют в антимикробных полимерных материалах?", "options": [{"letter": "А", "text": "лактоза"}, {"letter": "Б", "text": "повидон-йод"}, {"letter": "В", "text": "хлоргексидин"}, {"letter": "Г", "text": "тальк"}, {"letter": "Д", "text": "крахмал"}, {"letter": "Е", "text": "стеарат магния"}, {"letter": "Ж", "text": "четвертичные аммониевые соединения"}, {"letter": "З", "text": "серебро"}], "multi": true, "need": 4}, {"n": 35, "text": "Какие данные, как правило, кодируются в Data Matrix на упаковке лекарственного средства?", "options": [{"letter": "А", "text": "цена закупки"}, {"letter": "Б", "text": "глобальный номер товара (GTIN)"}, {"letter": "В", "text": "номер серии"}, {"letter": "Г", "text": "адрес аптеки"}, {"letter": "Д", "text": "серийный номер единицы упаковки"}, {"letter": "Е", "text": "срок годности"}, {"letter": "Ж", "text": "ФИО покупателя"}, {"letter": "З", "text": "температура на складе аптеки"}], "multi": true, "need": 4}, {"n": 36, "text": "Какие явления относятся к взаимодействию упаковки и лекарственного средства?", "options": [{"letter": "А", "text": "проницаемость для кислорода"}, {"letter": "Б", "text": "аллергическая реакция пациента"}, {"letter": "В", "text": "фармакологическое взаимодействие двух препаратов"}, {"letter": "Г", "text": "выведение препарата почками"}, {"letter": "Д", "text": "миграция компонентов упаковки в препарат"}, {"letter": "Е", "text": "сорбция препарата материалом упаковки"}, {"letter": "Ж", "text": "выщелачивание ионов из стекла"}, {"letter": "З", "text": "всасывание в желудочно-кишечном тракте"}, {"letter": "И", "text": "метаболизм препарата в печени"}, {"letter": "К", "text": "проницаемость для паров воды"}], "multi": true, "need": 5}, {"n": 37, "text": "Какие требования предъявляют к упаковке стерильных медицинских изделий?", "options": [{"letter": "А", "text": "обязательное содержание антибиотика"}, {"letter": "Б", "text": "обязательная электронная метка в каждом изделии"}, {"letter": "В", "text": "совместимость с методом стерилизации"}, {"letter": "Г", "text": "сохранение свойств в течение срока годности"}, {"letter": "Д", "text": "возможность асептического вскрытия"}, {"letter": "Е", "text": "обязательная непрозрачность материала"}, {"letter": "Ж", "text": "прочность швов и целостность барьера"}, {"letter": "З", "text": "обязательная окраска в красный цвет"}, {"letter": "И", "text": "обязательный пакет-осушитель в каждой упаковке"}, {"letter": "К", "text": "сохранение стерильности до момента использования"}], "multi": true, "need": 5}, {"n": 38, "text": "Какие свойства важны для современных раневых покрытий?", "options": [{"letter": "А", "text": "биосовместимость"}, {"letter": "Б", "text": "сильное прилипание к ране"}, {"letter": "В", "text": "атравматичное удаление при смене"}, {"letter": "Г", "text": "барьер для микроорганизмов"}, {"letter": "Д", "text": "цитотоксичность"}, {"letter": "Е", "text": "необходимость смены каждые 10 минут"}, {"letter": "Ж", "text": "выделение токсичных продуктов деградации"}, {"letter": "З", "text": "абсорбция раневого экссудата"}, {"letter": "И", "text": "поддержание влажной среды раны"}, {"letter": "К", "text": "пересушивание раны"}], "multi": true, "need": 5}, {"n": 39, "text": "В каких областях применяют биоразлагаемые полимеры (PLA, PLGA, PCL)?", "options": [{"letter": "А", "text": "рассасывающиеся шовные материалы"}, {"letter": "Б", "text": "материал для металлических инструментов"}, {"letter": "В", "text": "производство силикагеля-осушителя"}, {"letter": "Г", "text": "каркасы для тканевой инженерии"}, {"letter": "Д", "text": "изготовление ртутных термометров"}, {"letter": "Е", "text": "костные имплантаты и фиксаторы"}, {"letter": "Ж", "text": "электролитные растворы для инфузий"}, {"letter": "З", "text": "наночастицы для доставки лекарств"}, {"letter": "И", "text": "микросферы-депо"}, {"letter": "К", "text": "изготовление стеклянных ампул"}], "multi": true, "need": 5}, {"n": 40, "text": "Какие меры снижают риск реализации фальсифицированных препаратов в аптеке?", "options": [{"letter": "А", "text": "сверка серии и срока годности с документами"}, {"letter": "Б", "text": "приём товара без документов при низкой цене"}, {"letter": "В", "text": "закупка у неизвестных онлайн-продавцов"}, {"letter": "Г", "text": "снятие защитных элементов перед продажей"}, {"letter": "Д", "text": "осмотр упаковки (качество печати, голограмма)"}, {"letter": "Е", "text": "закупка у лицензированных поставщиков"}, {"letter": "Ж", "text": "проверка документов о качестве и регистрации"}, {"letter": "З", "text": "отказ от проверки при срочной поставке"}, {"letter": "И", "text": "проверка кода Data Matrix"}, {"letter": "К", "text": "игнорирование отличий упаковки от образца"}], "multi": true, "need": 5}]};
+const LS_KEY = 'mft13_test_progress';
+let student = { name: '', group: '' };
+let answers = {};
+
+// восстановление, если страницу случайно закрыли
+try {
+  const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+  if (saved && saved.student && !saved.finished) {
+    student = saved.student; answers = saved.answers || {};
+    document.getElementById('name').value = student.name;
+    document.getElementById('group').value = student.group;
+  }
+} catch (e) {}
+
+function save(finished = false) {
+  localStorage.setItem(LS_KEY, JSON.stringify({ student, answers, finished }));
+}
+
+function render() {
+  const box = document.getElementById('questions');
+  box.innerHTML = '';
+  DATA.questions.forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const head = document.createElement('div');
+    head.className = 'q-head';
+    head.textContent = `${q.n}. ${q.text}`;
+    const hint = document.createElement('div');
+    hint.className = 'hint';
+    hint.textContent = q.multi ? `Выберите ${q.need} правильных ответа` : 'Выберите один правильный ответ';
+    card.append(head, hint);
+    q.options.forEach(o => {
+      const lab = document.createElement('label');
+      const checked = (answers[q.n] || []).includes(o.letter);
+      lab.className = 'opt' + (checked ? ' sel' : '');
+      const inp = document.createElement('input');
+      inp.type = q.multi ? 'checkbox' : 'radio';
+      inp.name = 'q' + q.n;
+      inp.value = o.letter;
+      inp.checked = checked;
+      inp.addEventListener('change', () => onChange(q, o.letter, inp.checked));
+      const b = document.createElement('b');
+      b.textContent = o.letter + ')';
+      const span = document.createElement('span');
+      span.textContent = o.text;
+      lab.append(inp, b, span);
+      card.appendChild(lab);
+    });
+    box.appendChild(card);
+  });
+  updateProgress();
+}
+
+function onChange(q, letter, checked) {
+  if (q.multi) {
+    const cur = answers[q.n] || [];
+    answers[q.n] = checked ? [...new Set([...cur, letter])] : cur.filter(l => l !== letter);
+  } else {
+    answers[q.n] = [letter];
+  }
+  document.querySelectorAll(`input[name="q${q.n}"]`).forEach(i =>
+    i.parentElement.classList.toggle('sel', i.checked));
+  save();
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = DATA.questions.filter(q => answers[q.n] && answers[q.n].length).length;
+  document.getElementById('progress').textContent = `Отвечено: ${done} из ${DATA.questions.length}`;
+}
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  const name = document.getElementById('name').value.trim();
+  const group = document.getElementById('group').value.trim();
+  if (!name || !group) { alert('Укажите ФИО и группу'); return; }
+  student = { name, group };
+  save();
+  document.getElementById('start').hidden = true;
+  document.getElementById('test').hidden = false;
+  render();
+  window.scrollTo(0, 0);
+});
+
+document.getElementById('finishBtn').addEventListener('click', () => {
+  const left = DATA.questions.filter(q => !answers[q.n] || !answers[q.n].length).length;
+  if (left && !confirm(`Не отвечено заданий: ${left}. Всё равно завершить?`)) return;
+  save(true);
+  document.getElementById('test').hidden = true;
+  document.getElementById('done').hidden = false;
+  window.scrollTo(0, 0);
+});
+
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const payload = {
+    name: student.name,
+    group: student.group,
+    date: new Date().toISOString(),
+    answers
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${student.group}_${student.name}.json`.replace(/\s+/g, '_');
+  a.click();
+});
+</script>
+</body>
+</html>
